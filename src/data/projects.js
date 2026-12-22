@@ -5,6 +5,10 @@ export const projectsData = [
     desc: "A custom hardware-accelerated 2D and 3D C++ game engine built from scratch."
   },
   {
+    title: "Banking CRM",
+    desc: "Developed a comprehensive banking CRM system with a focus on customer relationship management, transaction tracking, and reporting."
+  },
+  {
     title: "Flowmake",
     link: "https://github.com/weeeol/Flowmake",
     desc: "Full-stack application that automatically converts Python source code into modern, professional flowcharts by parsing the Abstract Syntax Tree (AST)."
@@ -47,6 +51,10 @@ export const projectsData = [
     title: "TokenVibe-AI",
     link: "https://main.d3akg76erj026z.amplifyapp.com",
     desc: "Semantic Design System Generator that leverages AI to create cohesive design systems from a single token, streamlining the design process."
-
+  },
+  {
+     title: "RouteSync",
+    link: "https://github.com/apex-collective-team/routesync",
+    desc: "SRouteSync is an offline-first Android transit companion for commuters."
   }
 ];
