@@ -200,7 +200,7 @@ const ProjectLedger = () => {
   );
 
   return (
-    <section id="projects" className="w-full flex flex-col items-center justify-center p-2 md:p-4 bg-transparent min-h-screen snap-start">
+    <section id="projects" className="relative w-full flex flex-col items-center justify-center p-2 md:p-4 bg-transparent min-h-screen snap-start">
       <div className="ledger-book max-w-5xl w-full">
         <div ref={bookShellRef} className="ledger-flip-shell">
           <HTMLFlipBook

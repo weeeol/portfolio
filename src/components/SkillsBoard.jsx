@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import woodTexture from '../assets/wood.png';
 import paperTexture from '../assets/paper1.png';
+import ScrollIndicator from './ScrollIndicator';
 
 const DraggableNote = ({ title, content, initialRotation }) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -88,7 +89,7 @@ const DraggableNote = ({ title, content, initialRotation }) => {
   );
 };
 
-const SkillsBoard = () => {
+const SkillsBoard = ({ scrollToSection }) => {
   const skillGroups = [
     {
       title: 'Languages',
@@ -118,7 +119,7 @@ const SkillsBoard = () => {
   ];
 
   return (
-    <section id="skills" className="w-full flex flex-col items-center justify-center p-4 bg-transparent min-h-screen snap-start">
+    <section id="skills" className="relative w-full flex flex-col items-center justify-center p-4 bg-transparent min-h-screen snap-start">
       <div
         className="bulletin-board skills-board max-w-6xl w-full text-center bg-[#e6c17a]/95 border-[8px] md:border-[12px] border-[#8b5a2b] p-4 md:p-15 shadow-[6px_6px_0_rgba(0,0,0,0.5)] md:shadow-[10px_10px_0_rgba(0,0,0,0.5)] relative overflow-hidden flex flex-col justify-center items-center h-auto min-h-[600px] md:min-h-0"
         style={{ backgroundImage: `url(${woodTexture})`, backgroundSize: 'cover', backgroundBlendMode: 'multiply' }}
@@ -140,6 +141,7 @@ const SkillsBoard = () => {
           ))}
         </div>
       </div>
+      <ScrollIndicator targetSection="projects" scrollToSection={scrollToSection} />
     </section>
   );
 };

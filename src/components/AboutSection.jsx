@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import profileImage from '../assets/Profile.png';
+import ScrollIndicator from './ScrollIndicator';
 
-const AboutSection = () => {
+const AboutSection = ({ scrollToSection }) => {
   const [showCopied, setShowCopied] = useState(false);
 
   const handleCopyEmail = (e) => {
@@ -12,7 +13,7 @@ const AboutSection = () => {
   };
 
   return (
-    <section id="about" className="w-full flex flex-col items-center justify-center p-4 bg-transparent min-h-screen snap-start">
+    <section id="about" className="relative w-full flex flex-col items-center justify-center p-4 bg-transparent min-h-screen snap-start">
       <div className="max-w-5xl w-full bg-[#f4e2b0] border-[#8b5a2b] border-[12px] p-6 md:p-10 shadow-[10px_10px_0_rgba(0,0,0,0.5)] grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-8 relative">
         <div className="absolute inset-0 border-[4px] border-[#cf9e5c] pointer-events-none"></div>
 
@@ -82,6 +83,7 @@ const AboutSection = () => {
           </div>
         </div>
       </div>
+      <ScrollIndicator targetSection="skills" scrollToSection={scrollToSection} />
     </section>
   );
 };

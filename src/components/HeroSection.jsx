@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import ScrollIndicator from './ScrollIndicator';
 
-const HeroSection = ({ showName, isDripping, drops }) => {
+const HeroSection = ({ showName, isDripping, drops, scrollToSection }) => {
   const [isPulsing, setIsPulsing] = useState(false);
 
   useEffect(() => {
@@ -46,6 +47,7 @@ const HeroSection = ({ showName, isDripping, drops }) => {
           </div>
         )}
       </div>
+      <ScrollIndicator targetSection="about" scrollToSection={scrollToSection} isVisible={showName} />
     </section>
   );
 };
