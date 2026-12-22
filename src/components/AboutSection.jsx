@@ -83,7 +83,7 @@ const AboutSection = ({ scrollToSection }) => {
           </div>
         </div>
       </div>
-      <ScrollIndicator targetSection="skills" scrollToSection={scrollToSection} />
+      <ScrollIndicator targetSection="skills" scrollToSection={scrollToSection} alignRight />
     </section>
   );
 };

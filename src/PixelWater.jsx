@@ -67,6 +67,7 @@ const PixelWater = ({ isPaused = false }) => {
     const fishLayer = new THREE.Group();
     const boatLayer = new THREE.Group();
     const foamLayer = new THREE.Group();
+    const parallaxLayers = { water: waterLayer, fish: fishLayer, boat: boatLayer, foam: foamLayer };
     scene.add(waterLayer, fishLayer, boatLayer, foamLayer);
 
     const textureLoader = new THREE.TextureLoader();
@@ -259,6 +260,17 @@ const PixelWater = ({ isPaused = false }) => {
     let sinTableI = null;
     let stretchTableI = null;
     let waterTexture = null;
+    const waterSimulation = {
+      current: null,
+      previous: null,
+      cols: 0,
+      rows: 0,
+      time: 0,
+      sinTable: null,
+      stretchTable: null,
+      pixelData32: null,
+      waterColors32,
+    };
     let lastScrollPosition = 0;
     let scrollAccumulator = 0;
     let lastTiltRipple = 0;
@@ -335,6 +347,14 @@ const PixelWater = ({ isPaused = false }) => {
         stretchTableI[i] = Math.floor(Math.abs(Math.cos(i * 0.2)) * 3);
       }
 
+      waterSimulation.current = current;
+      waterSimulation.previous = previous;
+      waterSimulation.cols = cols;
+      waterSimulation.rows = rows;
+      waterSimulation.sinTable = sinTableI;
+      waterSimulation.stretchTable = stretchTableI;
+      waterSimulation.pixelData32 = pixelData32;
+
       if (waterTexture) {
         waterTexture.dispose();
       }
@@ -381,7 +401,7 @@ const PixelWater = ({ isPaused = false }) => {
 
       const { x, y } = parallax.update();
 
-      applyParallaxLayers({ water: waterLayer, fish: fishLayer, boat: boatLayer, foam: foamLayer }, x, y);
+      applyParallaxLayers(parallaxLayers, x, y);
 
       // A restrained stream of tilt-led ripples makes the surface feel like it
       // is flowing downhill without flooding the low-resolution simulation.
@@ -392,17 +412,13 @@ const PixelWater = ({ isPaused = false }) => {
         lastTiltRipple = timestamp;
       }
 
-      ({ current, previous } = updateWaterSimulation({
-        current,
-        previous,
-        cols,
-        rows,
-        time,
-        sinTable: sinTableI,
-        stretchTable: stretchTableI,
-        pixelData32,
-        waterColors32,
-      }));
+      waterSimulation.current = current;
+      waterSimulation.previous = previous;
+      waterSimulation.time = time;
+      updateWaterSimulation(waterSimulation);
+      const previousCurrent = current;
+      current = previous;
+      previous = previousCurrent;
 
       if (waterTexture) {
         waterTexture.needsUpdate = true;

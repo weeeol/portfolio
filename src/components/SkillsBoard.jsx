@@ -141,7 +141,7 @@ const SkillsBoard = ({ scrollToSection }) => {
           ))}
         </div>
       </div>
-      <ScrollIndicator targetSection="projects" scrollToSection={scrollToSection} />
+      <ScrollIndicator targetSection="projects" scrollToSection={scrollToSection} alignRight />
     </section>
   );
 };
