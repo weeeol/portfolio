@@ -46,6 +46,72 @@
   display: none;
 }
 
+.hero-name-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hero-name-sparkle {
+  position: absolute;
+  display: block;
+  width: 2px !important;
+  height: 12px !important;
+  background: #fffde2;
+  image-rendering: pixelated;
+  animation-name: hero-pixel-sparkle;
+  animation-timing-function: steps(1, end);
+  animation-iteration-count: infinite;
+  transform-origin: center;
+  filter:
+    drop-shadow(2px 2px 0 rgba(233, 163, 63, 0.8))
+    drop-shadow(0 0 3px rgba(255, 255, 210, 0.9));
+}
+
+.hero-name-sparkle::before {
+  content: "";
+  position: absolute;
+  background: #fffde2;
+  box-shadow: 0 0 2px rgba(255, 255, 210, 0.8);
+}
+
+.hero-name-sparkle::before {
+  width: 12px;
+  height: 2px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes hero-pixel-sparkle {
+  0%,
+  18%,
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(0.35) rotate(0deg);
+  }
+
+  24%,
+  58% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  64% {
+    opacity: 0.7;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-name-sparkle {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
 .profile-stats-heading {
   margin: 0 0 20px;
   padding-bottom: 12px;

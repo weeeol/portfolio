@@ -150,7 +150,7 @@ const PixelWater = ({ isPaused = false }) => {
     boatLayer.add(boatHullMesh);
 
     // Fish Meshes with cloned materials for independent opacity control
-    const MAX_FISH = 8;
+    const MAX_FISH = 12;
     const fishes = createFishes(MAX_FISH, window.innerWidth, window.innerHeight, fishSources.length);
     const fishGeo = createCenteredQuadGeometry(48, 48);
 
@@ -423,9 +423,6 @@ const PixelWater = ({ isPaused = false }) => {
             applyRipple(fish.x, fish.y, 900, 1);
           }
         } else {
-          let nearbyX = 0;
-          let nearbyY = 0;
-          let nearbyCount = 0;
           let separationX = 0;
           let separationY = 0;
 
@@ -436,11 +433,6 @@ const PixelWater = ({ isPaused = false }) => {
             const dy = other.y - fish.y;
             const distSq = dx * dx + dy * dy;
 
-            if (distSq < 32400) { // 180 * 180
-              nearbyX += other.x;
-              nearbyY += other.y;
-              nearbyCount++;
-            }
             if (distSq > 0 && distSq < 4900) { // 70 * 70
               const distance = Math.sqrt(distSq);
               const separation = (70 - distance) / 70;
@@ -449,14 +441,21 @@ const PixelWater = ({ isPaused = false }) => {
             }
           }
 
-          if (nearbyCount) {
-            fish.vx += ((nearbyX / nearbyCount - fish.x) * 0.00015);
-            fish.vy += ((nearbyY / nearbyCount - fish.y) * 0.00015);
+          fish.wanderTimer--;
+          if (fish.wanderTimer <= 0) {
+            fish.wanderAngle += (Math.random() - 0.5) * Math.PI * 1.5;
+            fish.wanderSpeed = 0.2 + Math.random() * 0.35;
+            fish.wanderTimer = 18 + Math.random() * 100;
           }
+
+          const wanderVx = Math.cos(fish.wanderAngle) * fish.wanderSpeed;
+          const wanderVy = Math.sin(fish.wanderAngle) * fish.wanderSpeed * 0.45;
+          fish.vx += (wanderVx - fish.vx) * 0.008;
+          fish.vy += (wanderVy - fish.vy) * 0.008;
           fish.vx += separationX * 0.018;
           fish.vy += separationY * 0.018;
           fish.phase += 0.06;
-          fish.vy += Math.sin(fish.phase) * 0.006;
+          fish.vy += Math.sin(fish.phase) * 0.003;
           fish.vx = Math.max(-0.7, Math.min(0.7, fish.vx));
           fish.vy = Math.max(-0.35, Math.min(0.35, fish.vy));
           fish.x += fish.vx;
@@ -469,13 +468,6 @@ const PixelWater = ({ isPaused = false }) => {
             spawnFoam(fish.x, fish.y, 3, 0.8);
           }
 
-          if (Math.random() < 0.05) {
-            fish.vx += (Math.random() - 0.5) * 0.15;
-            const speed = Math.abs(fish.vx);
-            if (speed > 0.7) {
-              fish.vx = (fish.vx / speed) * 0.7;
-            }
-          }
         }
 
         if (fish.x < -50) fish.x = width + 50;

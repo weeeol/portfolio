@@ -1,6 +1,7 @@
 export const createFishes = (count, width, height, spriteCount = 1) => Array.from({ length: count }, () => {
   const x = Math.random() * width;
   const y = Math.random() * height;
+  const heading = Math.random() * Math.PI * 2;
 
   return {
     x,
@@ -8,8 +9,11 @@ export const createFishes = (count, width, height, spriteCount = 1) => Array.fro
     shadowX: x,
     shadowY: y,
     spriteIndex: Math.floor(Math.random() * spriteCount),
-    vx: (Math.random() - 0.5) * 0.8,
-    vy: 0,
+    vx: Math.cos(heading) * (0.2 + Math.random() * 0.35),
+    vy: Math.sin(heading) * (0.1 + Math.random() * 0.15),
+    wanderAngle: heading,
+    wanderTimer: Math.random() * 90,
+    wanderSpeed: 0.2 + Math.random() * 0.35,
     z: 0,
     vz: 0,
     isJumping: false,

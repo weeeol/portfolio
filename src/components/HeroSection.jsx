@@ -1,6 +1,19 @@
 import { useState, useEffect } from 'react';
 import ScrollIndicator from './ScrollIndicator';
 
+const nameSparkles = [
+  { left: '3%', top: '-17px', delay: '-0.2s', duration: '2.4s', size: '4px' },
+  { left: '11%', top: 'calc(100% + 5px)', delay: '-1.4s', duration: '2.8s', size: '3px' },
+  { left: '22%', top: '-17px', delay: '-0.8s', duration: '3.1s', size: '4px' },
+  { left: '35%', top: 'calc(100% + 5px)', delay: '-2.1s', duration: '2.5s', size: '3px' },
+  { left: '48%', top: '-17px', delay: '-1.1s', duration: '3.3s', size: '4px' },
+  { left: '58%', top: 'calc(100% + 5px)', delay: '-0.5s', duration: '2.6s', size: '3px' },
+  { left: '69%', top: '-17px', delay: '-2.4s', duration: '3s', size: '4px' },
+  { left: '76%', top: 'calc(100% + 5px)', delay: '-1.7s', duration: '2.7s', size: '3px' },
+  { left: '88%', top: '-17px', delay: '-0.9s', duration: '3.2s', size: '4px' },
+  { left: '96%', top: 'calc(100% + 5px)', delay: '-2.7s', duration: '2.5s', size: '3px' },
+];
+
 const HeroSection = ({ showName, isDripping, drops, scrollToSection }) => {
   const [isPulsing, setIsPulsing] = useState(false);
 
@@ -25,6 +38,24 @@ const HeroSection = ({ showName, isDripping, drops, scrollToSection }) => {
           className={`hero-name text-3xl md:text-5xl lg:text-7xl tracking-widest text-center px-4 leading-normal select-none pointer-events-none relative z-10 transition-all duration-1000 ease-in-out ${isPulsing ? 'name-glow-pulse' : ''}`}
         >
           Veol Steve Jose
+          {showName && (
+            <span className="hero-name-sparkles" aria-hidden="true">
+              {nameSparkles.map((sparkle, index) => (
+                <span
+                  key={index}
+                  className="hero-name-sparkle"
+                  style={{
+                    left: sparkle.left,
+                    top: sparkle.top,
+                    width: sparkle.size,
+                    height: sparkle.size,
+                    animationDelay: sparkle.delay,
+                    animationDuration: sparkle.duration,
+                  }}
+                />
+              ))}
+            </span>
+          )}
         </h1>
 
         {isDripping && (
