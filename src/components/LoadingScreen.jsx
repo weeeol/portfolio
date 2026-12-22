@@ -1,79 +1,93 @@
 import { useState, useEffect } from 'react';
-import woodTexture from '../assets/wood.png'; 
+import woodTexture from '../assets/wood.png';
+
+const PLANKS = 12;
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+.ls { font-family: 'Press Start 2P', monospace; image-rendering: pixelated; }
+.ls-plank { transform: translateY(28px); opacity: 0; transition: transform .18s steps(3), opacity .18s steps(3); }
+.ls-plank.laid { transform: none; opacity: 1; }
+.ls-walker { transition: left .1s linear; }
+.ls-hop { animation: ls-hop .2s ease-out; }
+@keyframes ls-hop { 50% { transform: translateY(-20px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ls-plank, .ls-walker { transition: none; }
+  .ls-hop { animation: none; }
+}
+`;
 
 const LoadingScreen = ({ loadingText, subText }) => {
   const [progress, setProgress] = useState(0);
 
+  // 50 steps x 50ms matches PortfolioGUI's 2500ms
   useEffect(() => {
-    // PortfolioGUI handles 2500ms total. We'll simulate 50 intervals of 50ms (2% each)
-    let currentProgress = 0;
     const interval = setInterval(() => {
-      currentProgress += 2;
-      if (currentProgress >= 100) {
-        setProgress(100);
-        clearInterval(interval);
-      } else {
-        setProgress(currentProgress);
-      }
+      setProgress((p) => {
+        if (p >= 98) clearInterval(interval);
+        return Math.min(p + 2, 100);
+      });
     }, 50);
-
     return () => clearInterval(interval);
   }, []);
 
-  // Remove the animated dots from the prop text so we can use a pure blinking cursor
-  const cleanLoadingText = loadingText.replace(/\./g, '');
+  // Only strip trailing dots, so text like "v2.0" survives
+  const title = loadingText.replace(/\.+$/, '');
+  const laid = Math.floor((progress / 100) * PLANKS);
 
   return (
-    <div className="fixed inset-0 flex flex-col items-center justify-center font-mono z-[100] overflow-hidden bg-[#2d1b14]" 
-         style={{ fontFamily: '"Press Start 2P", system-ui' }}>
-      
-      {/* Background Texture with Dark Overlay */}
-      <div 
-        className="absolute inset-0 z-0 bg-repeat opacity-40 pointer-events-none" 
-        style={{ backgroundImage: `url(${woodTexture})`, backgroundSize: '250px' }} 
-      />
-      <div className="absolute inset-0 z-0 bg-black/50 pointer-events-none" />
+    <div
+      className="ls fixed inset-0 z-[100] flex items-center justify-center p-4 bg-repeat"
+      style={{ backgroundColor: '#2d1b14', backgroundImage: `linear-gradient(#1a100ce6, #1a100ce6), url(${woodTexture})`, backgroundSize: 'auto, 250px' }}
+    >
+      <style>{css}</style>
 
-      {/* CRT Scanline Effect */}
-      <div className="absolute inset-0 z-50 pointer-events-none opacity-30"
-        style={{
-          background: 'linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06))',
-          backgroundSize: '100% 4px, 6px 100%'
-        }}
-      />
-      <div className="absolute inset-0 z-50 pointer-events-none bg-black/5 animate-[pulse_4s_ease-in-out_infinite]" />
+      <div className="w-full max-w-lg">
+        {/* Sign board */}
+        <div
+          className="border-[6px] border-[#3b2314] px-5 py-6 text-center shadow-[8px_8px_0_#0d0805]"
+          style={{ backgroundImage: `url(${woodTexture})`, backgroundColor: '#8b5a2b', backgroundSize: '250px' }}
+        >
+          <h2 className="text-xl md:text-3xl leading-relaxed text-[#3b2314]">
+            {title}
+          </h2>
+        </div>
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center w-full max-w-2xl px-4">
-        <style dangerouslySetInnerHTML={{ __html: `@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');` }} />
-        
-        {/* Title with blinking cursor */}
-        <h2 className="text-[#fcd34d] text-xl md:text-3xl mb-8 tracking-widest w-full max-w-md text-left drop-shadow-[4px_4px_0_rgba(0,0,0,0.8)]">
-          {cleanLoadingText}
-          <span className="animate-[pulse_1s_step-end_infinite] ml-1">_</span>
-        </h2>
-
-        {/* Progress Bar Container */}
-        <div className="flex items-center gap-4 mb-4 w-full justify-center">
-          <div className="w-64 md:w-96 h-10 bg-[#1a100c] border-[6px] border-[#8b5a2b] p-1 relative shadow-[8px_8px_0_rgba(0,0,0,0.8)] overflow-hidden">
-            <div 
-              className="h-full bg-[#4ade80] shadow-[0_0_15px_#4ade80] transition-all duration-75 ease-linear"
-              style={{ width: `${progress}%` }}
-            ></div>
-            {/* Glossy overlay on bar */}
-            <div className="absolute top-0 left-0 w-full h-1/3 bg-white/20 pointer-events-none"></div>
+        {/* Bridge: each plank is one slice of progress */}
+        <div
+          role="progressbar"
+          aria-label={title}
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="relative mt-20"
+        >
+          <div
+            className="ls-walker absolute bottom-full"
+            style={{ left: `calc(${(laid / PLANKS) * 100}% - ${(laid / PLANKS) * 32}px)` }}
+          >
+            <svg key={laid} className="ls-hop" width="32" height="44" viewBox="0 0 8 11" shapeRendering="crispEdges" aria-hidden="true">
+              <path fill="#fcd34d" d="M2 0h4v2H2z" />
+              <path fill="#f2c9a0" d="M2 2h4v3H2z" />
+              <path fill="#3b2314" d="M5 3h1v1H5z" />
+              <path fill="#4ade80" d="M1 5h6v4H1z" />
+              <path fill="#e6c17a" d="M2 9h1v2H2zM5 9h1v2H5z" />
+            </svg>
           </div>
-          
-          {/* Percentage */}
-          <div className="text-[#4ade80] text-sm md:text-lg min-w-[60px] text-right drop-shadow-[0_0_8px_rgba(74,222,128,0.5)]">
-            {progress}%
+
+          <div className="flex gap-1 border-b-4 border-[#3b2314]">
+            {Array.from({ length: PLANKS }, (_, i) => (
+              <div key={i} className="flex-1 h-6 bg-[#150c08] border-2 border-[#8b5a2b]">
+                <div className={`ls-plank h-full bg-[#c48a4a] border-t-4 border-[#e6c17a] ${i < laid ? 'laid' : ''}`} />
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Dynamic Typewriter Subtext */}
-        <p className="mt-6 text-[#e6c17a] text-[10px] md:text-xs uppercase drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)] h-4 text-center">
-          &gt; {subText}
-        </p>
+        <div className="mt-5 flex items-start justify-between gap-4 text-xs md:text-sm leading-relaxed">
+          <p className="text-[#e6c17a]">{subText}</p>
+          <span className="text-[#fff3d1] tabular-nums">{progress}%</span>
+        </div>
       </div>
     </div>
   );
