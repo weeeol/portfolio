@@ -18,10 +18,10 @@ const AboutSection = ({ scrollToSection }) => {
         <div className="absolute inset-0 border-[4px] border-[#cf9e5c] pointer-events-none"></div>
 
         <div className="w-full flex flex-col items-center justify-center gap-4 md:gap-6 z-10 mt-4 md:mt-0">
-          <div className="w-52 h-64 md:w-64 md:h-80 bg-[#dfbb85] border-8 border-[#8b5a2b] shadow-[inset_6px_6px_0_rgba(0,0,0,0.15)] flex flex-col items-center justify-center relative overflow-hidden flex-shrink-0">
+          <div className="w-64 h-80 md:w-80 md:h-[400px] bg-[#dfbb85] border-8 border-[#8b5a2b] shadow-[inset_6px_6px_0_rgba(0,0,0,0.15)] flex flex-col items-center justify-center relative overflow-hidden flex-shrink-0">
             <img src={profileImage} alt="Profile" className="w-full h-full object-cover object-top scale-[1.15]" />
           </div>
-          <div className="flex flex-col gap-2 w-52 md:w-64">
+          <div className="flex flex-col gap-2 w-64 md:w-80">
             <h1 className="about-identity-name text-[12px] md:text-sm text-[#e6c17a] bg-[#4a2e1b] border-[4px] md:border-[6px] border-[#8b5a2b] px-4 py-3 md:px-4 md:py-3 text-center tracking-widest font-bold shadow-[6px_6px_0_rgba(0,0,0,0.2)]">
               VEOL STEVE JOSE
             </h1>

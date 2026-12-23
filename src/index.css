@@ -365,11 +365,11 @@
 
 /* ===== Project Ledger ===== */
 .ledger-book {
-  --wood: #b5652b; --bark: #4b2511; --parch: #ffd892; --light: #ffeabb; --leaf: #3f7a3a; --gold: #ffc83d;
+  --wood: #8f4a1f; --bark: #3a1c0c; --parch: #ffd892; --light: #ffeabb; --leaf: #3f7a3a; --gold: #ffc83d;
   box-sizing: border-box; margin: 0 auto; padding: 12px;
-  background: repeating-linear-gradient(0deg, transparent 0 14px, rgba(75,37,17,.28) 14px 16px), var(--wood);
+  background: repeating-linear-gradient(0deg, transparent 0 14px, rgba(45,21,8,.35) 14px 16px), var(--wood);
   border: 4px solid var(--bark); border-radius: 10px;
-  box-shadow: inset 0 0 0 4px #e08a3e, 0 8px 0 var(--bark);
+  box-shadow: inset 0 0 0 4px #b5652b, 0 8px 0 var(--bark);
 }
 .ledger-flip-shell { box-sizing: border-box; position: relative; overflow: hidden; min-height: 420px; padding: 8px; background: var(--bark); border-radius: 4px; }
 .ledger-flip-book { margin: 0 auto; max-width: 100%; }
