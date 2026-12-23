@@ -6,28 +6,28 @@ const PLANKS = 12;
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 .ls { font-family: 'Press Start 2P', monospace; image-rendering: pixelated; }
-.ls-plank { transform: translateY(28px); opacity: 0; transition: transform .18s steps(3), opacity .18s steps(3); }
+.ls-plank { transform: translateY(10px); opacity: 0; transition: transform .1s ease-out, opacity .1s ease-out; }
 .ls-plank.laid { transform: none; opacity: 1; }
-.ls-walker { transition: left .1s linear; }
-.ls-hop { animation: ls-hop .2s ease-out; }
-@keyframes ls-hop { 50% { transform: translateY(-20px); } }
+.ls-walker { transition: left .12s ease-out; }
+.ls-hop { transform-origin: 50% 100%; animation: ls-hop .12s cubic-bezier(.3,.7,.4,1); }
+@keyframes ls-hop { 0% { transform: scale(1.1,.9); } 50% { transform: translateY(-10px) scale(.95,1.05); } 85% { transform: scale(1.06,.94); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .ls-plank, .ls-walker { transition: none; }
   .ls-hop { animation: none; }
 }
 `;
 
-const LoadingScreen = ({ loadingText, subText }) => {
+const LoadingScreen = ({ loadingText, subText, leaving }) => {
   const [progress, setProgress] = useState(0);
 
-  // 50 steps x 50ms matches PortfolioGUI's 2500ms
+  // 50 steps x 30ms = 1.5s, leaving a beat at 100% before PortfolioGUI's 1800ms
   useEffect(() => {
     const interval = setInterval(() => {
       setProgress((p) => {
         if (p >= 98) clearInterval(interval);
         return Math.min(p + 2, 100);
       });
-    }, 50);
+    }, 30);
     return () => clearInterval(interval);
   }, []);
 
@@ -37,7 +37,7 @@ const LoadingScreen = ({ loadingText, subText }) => {
 
   return (
     <div
-      className="ls fixed inset-0 z-[100] flex items-center justify-center p-4 bg-repeat"
+      className={`ls fixed inset-0 z-[100] flex items-center justify-center p-4 bg-repeat transition-opacity duration-500 ease-in-out ${leaving ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       style={{ backgroundColor: '#2d1b14', backgroundImage: `linear-gradient(#1a100ce6, #1a100ce6), url(${woodTexture})`, backgroundSize: 'auto, 250px' }}
     >
       <style>{css}</style>

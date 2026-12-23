@@ -12,7 +12,7 @@ import MiniGame from './components/MiniGame';
 
 const PortfolioGUI = ({ waterEnabled, setWaterEnabled, onReplayBootIntro }) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [loadingText, setLoadingText] = useState("Loading");
+  const [showLoader, setShowLoader] = useState(true);
   const [subText, setSubText] = useState("Generating world...");
   const { success: showMiniGame, setSuccess: setShowMiniGame } = useVeolCode();
 
@@ -34,12 +34,14 @@ const PortfolioGUI = ({ waterEnabled, setWaterEnabled, onReplayBootIntro }) => {
   useEffect(() => {
 
     const texts = ["Generating world...", "Packing inventory...", "Watering crops...", "Ready!"];
-    const timer1 = setTimeout(() => setSubText(texts[1]), 800);
-    const timer2 = setTimeout(() => setSubText(texts[2]), 1600);
-    const timer3 = setTimeout(() => setSubText(texts[3]), 2200);
+    const timer1 = setTimeout(() => setSubText(texts[1]), 500);
+    const timer2 = setTimeout(() => setSubText(texts[2]), 1000);
+    const timer3 = setTimeout(() => setSubText(texts[3]), 1450);
 
     const finishTimer = setTimeout(() => {
       setIsLoading(false);
+      // Remove the loader once its 500ms fade has finished
+      setTimeout(() => setShowLoader(false), 500);
 
       // Trigger sequence
       setTimeout(() => {
@@ -60,17 +62,11 @@ const PortfolioGUI = ({ waterEnabled, setWaterEnabled, onReplayBootIntro }) => {
         // Stop dripping after 6 seconds
         setTimeout(() => setIsDripping(false), 6000);
       }, 300);
-    }, 2500);
-
-    let dots = 0;
-    const dotInterval = setInterval(() => {
-      dots = (dots + 1) % 4;
-      setLoadingText("Loading" + ".".repeat(dots));
-    }, 300);
+    }, 1800);
 
     return () => {
       clearTimeout(timer1); clearTimeout(timer2); clearTimeout(timer3);
-      clearTimeout(finishTimer); clearInterval(dotInterval);
+      clearTimeout(finishTimer);
     };
   }, []);
 
@@ -121,11 +117,9 @@ const PortfolioGUI = ({ waterEnabled, setWaterEnabled, onReplayBootIntro }) => {
     }
   };
 
-  if (isLoading) {
-    return <LoadingScreen loadingText={loadingText} subText={subText} />;
-  }
-
   return (
+    <>
+    {!isLoading && (
     <div className="relative w-full h-screen font-mono text-[#5c4033] font-bold overflow-y-auto overflow-x-hidden scroll-smooth selection:bg-[#ff8c00] selection:text-white snap-y snap-proximity"
       onScroll={handleScroll}
       style={{ fontFamily: '"Press Start 2P", system-ui' }}>
@@ -176,6 +170,9 @@ const PortfolioGUI = ({ waterEnabled, setWaterEnabled, onReplayBootIntro }) => {
         />
       </div>
     </div>
+    )}
+    {showLoader && <LoadingScreen loadingText="Loading" subText={subText} leaving={!isLoading} />}
+    </>
   );
 };
 
