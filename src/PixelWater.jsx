@@ -18,6 +18,7 @@ import { applyParallaxLayers, createCursorParallax } from './water/parallax';
 import { updateWaterSimulation } from './water/simulation';
 import { renderFish } from './water/fish';
 import { updateBoat } from './water/boat';
+import { MAX_FOOD, ageFood, dropFood, scareFish, seekFood } from './water/food';
 
 // Disable Three.js automated sRGB gamma curve to prevent pixel art washing out
 THREE.ColorManagement.enabled = false;
@@ -161,12 +162,21 @@ const PixelWater = ({ isPaused = false }) => {
       shadowMesh.visible = false;
       fishLayer.add(shadowMesh);
 
-      const hullMesh = new THREE.Mesh(fishGeo, fishHullMaterials[fish.spriteIndex]);
+      const hullMesh = new THREE.Mesh(fishGeo, fishHullMaterials[fish.spriteIndex].clone());
       hullMesh.visible = false;
       fishLayer.add(hullMesh);
 
       return { shadowMesh, hullMesh, shadowMaterial };
     });
+
+    // Food crumbs share the fish layer so they line up under parallax
+    const food = [];
+    const foodGeo = createCenteredQuadGeometry(6, 6);
+    const foodMaterial = new THREE.MeshBasicMaterial({ color: 0xffd27a, side: THREE.DoubleSide });
+    const foodMesh = new THREE.InstancedMesh(foodGeo, foodMaterial, MAX_FOOD);
+    foodMesh.count = 0;
+    foodMesh.frustumCulled = false;
+    fishLayer.add(foodMesh);
 
     // Zero-GC Pre-allocated Foam Pool (Eliminates GC pauses & memory fragmentation on mobile)
     const MAX_FOAM = 500;
@@ -390,13 +400,7 @@ const PixelWater = ({ isPaused = false }) => {
     const frameDuration = 1000 / fpsLimit;
 
     // --- Render Loop ---
-    const draw = (timestamp) => {
-      animationFrame = requestAnimationFrame(draw);
-
-      if (isPausedRef.current) return;
-      if (timestamp - lastFrameTime < frameDuration) return;
-      lastFrameTime = timestamp;
-
+    const step = (timestamp) => {
       const time = timestamp * 0.001;
 
       const { x, y } = parallax.update();
@@ -423,6 +427,8 @@ const PixelWater = ({ isPaused = false }) => {
       if (waterTexture) {
         waterTexture.needsUpdate = true;
       }
+
+      ageFood(food);
 
       // --- Update Fishes with O(1) Squared-Distance Flocking ---
       for (let idx = 0; idx < MAX_FISH; idx++) {
@@ -457,6 +463,10 @@ const PixelWater = ({ isPaused = false }) => {
             }
           }
 
+          fish.glow = (fish.glow || 0) * 0.95;
+          if (fish.scare > 0) fish.scare--;
+          const feeding = !(fish.scare > 0) && seekFood(fish, food, (fx, fy) => applyRipple(fx, fy, 150, 0));
+
           fish.wanderTimer--;
           if (fish.wanderTimer <= 0) {
             fish.wanderAngle += (Math.random() - 0.5) * Math.PI * 1.5;
@@ -466,18 +476,22 @@ const PixelWater = ({ isPaused = false }) => {
 
           const wanderVx = Math.cos(fish.wanderAngle) * fish.wanderSpeed;
           const wanderVy = Math.sin(fish.wanderAngle) * fish.wanderSpeed * 0.45;
-          fish.vx += (wanderVx - fish.vx) * 0.008;
-          fish.vy += (wanderVy - fish.vy) * 0.008;
+          if (!feeding) {
+            fish.vx += (wanderVx - fish.vx) * 0.008;
+            fish.vy += (wanderVy - fish.vy) * 0.008;
+          }
           fish.vx += separationX * 0.018;
           fish.vy += separationY * 0.018;
           fish.phase += 0.06;
           fish.vy += Math.sin(fish.phase) * 0.003;
-          fish.vx = Math.max(-0.7, Math.min(0.7, fish.vx));
-          fish.vy = Math.max(-0.35, Math.min(0.35, fish.vy));
+          const maxVx = fish.scare > 0 ? 2 : feeding ? 1.3 : 0.7;
+          const maxVy = fish.scare > 0 ? 1.2 : feeding ? 1 : 0.35;
+          fish.vx = Math.max(-maxVx, Math.min(maxVx, fish.vx));
+          fish.vy = Math.max(-maxVy, Math.min(maxVy, fish.vy));
           fish.x += fish.vx;
           fish.y += fish.vy;
 
-          if (Math.random() < 0.0005) {
+          if (!feeding && Math.random() < 0.0005) {
             fish.isJumping = true;
             fish.vz = 6 + Math.random() * 6;
             applyRipple(fish.x, fish.y, -400, 0);
@@ -552,6 +566,24 @@ const PixelWater = ({ isPaused = false }) => {
         foamGeo.attributes.a_alpha.needsUpdate = true;
       }
 
+      for (let i = 0; i < food.length; i++) {
+        dummy.position.set(Math.floor(food[i].x), Math.floor(food[i].y), 3);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        foodMesh.setMatrixAt(i, dummy.matrix);
+      }
+      foodMesh.count = food.length;
+      foodMesh.instanceMatrix.needsUpdate = true;
+    };
+
+    const draw = (timestamp) => {
+      animationFrame = requestAnimationFrame(draw);
+
+      if (isPausedRef.current) return;
+      if (timestamp - lastFrameTime < frameDuration) return;
+      lastFrameTime = timestamp;
+
+      step(timestamp);
       renderer.render(scene, camera);
     };
 
@@ -593,6 +625,9 @@ const PixelWater = ({ isPaused = false }) => {
         const dy = y - lastPointer.y;
         const distSq = dx * dx + dy * dy;
 
+        // a fast swipe startles nearby fish
+        if (distSq > 1600) scareFish(fishes, x - fishLayer.position.x, y - fishLayer.position.y);
+
         if (distSq < 90000) { // 300 * 300
           const dist = Math.sqrt(distSq);
           const steps = Math.max(1, Math.floor(dist / (isTouch ? 10 : 5)));
@@ -629,6 +664,11 @@ const PixelWater = ({ isPaused = false }) => {
       parallax.reset();
     };
 
+    const handlePointerUp = (e) => {
+      lastPointer = null;
+      if (e.pointerType === 'touch') parallax.reset();
+    };
+
     const handlePointerDown = (e) => {
       if (isPausedRef.current) return;
       if (e.target instanceof Element && e.target.closest('[data-water-ignore]')) return;
@@ -656,8 +696,8 @@ const PixelWater = ({ isPaused = false }) => {
       if (!hitSomething) {
         for (let i = 0; i < MAX_FISH; i++) {
           const fish = fishes[i];
-          const dx = fish.x - cx;
-          const dy = fish.y - cy;
+          const dx = fish.x + fishLayer.position.x - cx;
+          const dy = fish.y + fishLayer.position.y - cy;
           if (dx * dx + dy * dy < 1600 && !fish.isJumping) { // 40 * 40
             hitSomething = true;
             fish.isJumping = true;
@@ -672,10 +712,10 @@ const PixelWater = ({ isPaused = false }) => {
         }
       }
 
-      // 3. Regular water ripple if nothing was hit
+      // 3. Open water: drop food with a gentle ripple
       if (!hitSomething) {
-        applyRipple(cx, cy, isTouch ? 450 : 2000, rippleSize);
-        spawnFoam(cx, cy, isTouch ? 8 : 20, isTouch ? 1 : 2);
+        dropFood(food, cx - fishLayer.position.x, cy - fishLayer.position.y, height);
+        applyRipple(cx, cy, isTouch ? 200 : 500, rippleSize);
       }
     };
 
@@ -689,7 +729,7 @@ const PixelWater = ({ isPaused = false }) => {
 
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerleave', handlePointerLeave);
-    window.addEventListener('pointerup', handlePointerLeave);
+    window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerLeave);
     window.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('trigger-splash', handleCustomSplash);
@@ -703,7 +743,7 @@ const PixelWater = ({ isPaused = false }) => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
-      window.removeEventListener('pointerup', handlePointerLeave);
+      window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerLeave);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('trigger-splash', handleCustomSplash);
@@ -718,6 +758,10 @@ const PixelWater = ({ isPaused = false }) => {
       boatGeo.dispose();
       fishGeo.dispose();
       foamGeo.dispose();
+      foodGeo.dispose();
+      foodMaterial.dispose();
+      foodMesh.dispose();
+      fishMeshPairs.forEach(({ hullMesh }) => hullMesh.material.dispose());
 
       // Dispose Materials
       waterMaterial.dispose();
