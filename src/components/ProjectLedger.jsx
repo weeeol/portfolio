@@ -38,7 +38,12 @@ const ProjectLedger = () => {
       const availableWidth = Math.max(0, shell.getBoundingClientRect().width - horizontalInsets);
       const isNarrowLayout = window.matchMedia('(max-width: 767px)').matches;
       const pageWidth = isNarrowLayout ? availableWidth : availableWidth / 2;
-      const nextWidth = Math.min(MAX_PAGE_WIDTH, pageWidth);
+      // Keep the whole page and the controls visible on phones, including landscape
+      const viewportHeight = document.documentElement.clientHeight;
+      const heightLimit = isNarrowLayout || viewportHeight < 600
+        ? Math.max(MIN_PAGE_WIDTH, (viewportHeight - 180) / PAGE_ASPECT_RATIO)
+        : MAX_PAGE_WIDTH;
+      const nextWidth = Math.floor(Math.min(MAX_PAGE_WIDTH, pageWidth, heightLimit));
       setBookWidth(nextWidth);
     };
 
@@ -140,52 +145,48 @@ const ProjectLedger = () => {
       openPage(chapterPageIndex);
     }
   };
+  const swipeStart = useRef(null);
+  const handleTouchStart = (event) => {
+    const { clientX, clientY } = event.touches[0];
+    swipeStart.current = { x: clientX, y: clientY };
+  };
+  const handleTouchEnd = (event) => {
+    if (!swipeStart.current) return;
+    const dx = event.changedTouches[0].clientX - swipeStart.current.x;
+    const dy = event.changedTouches[0].clientY - swipeStart.current.y;
+    swipeStart.current = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0 && currentPage < pages.length - 2) flipNext();
+    if (dx > 0 && currentPage > 0) bookRef.current?.pageFlip().flipPrev('top');
+  };
   const openContents = () => {
     const contentsPageIndex = pages.findIndex((page) => page.type === 'contents');
     if (contentsPageIndex >= 0) openPage(contentsPageIndex);
   };
-  const spread = Math.floor(currentPage / 2) + 1;
-  const totalSpreads = Math.ceil((pages.length - 1) / 2);
-
   const renderContentsEntry = (project, projectIndex) => (
     <button
       key={project.title}
       type="button"
-      onPointerDown={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        openChapter(projectIndex);
-      }}
-      onClick={(event) => event.preventDefault()}
+      onClick={() => openChapter(projectIndex)}
       onPointerMove={(event) => event.stopPropagation()}
       onPointerEnter={(event) => event.stopPropagation()}
       className="ledger-contents-entry"
     >
-      <span>Chapter {String(projectIndex + 1).padStart(2, '0')}</span>
+      <span>{String(projectIndex + 1).padStart(2, '0')}</span>
       <strong>{project.title}</strong>
-      <small>Read chapter →</small>
+      
     </button>
   );
 
   const renderChapter = (project, projectIndex) => (
     <div className="ledger-chapter">
       <span className="ledger-page-number">Chapter {String(projectIndex + 1).padStart(2, '0')}</span>
-      <div className="ledger-chapter-rule" />
       <h2>{project.title}</h2>
       <p className="ledger-chapter-lead">{project.desc}</p>
-      <div className="ledger-chapter-note">
-        <span>FIELD NOTES</span>
-        <p>This project is part of the town archive, documenting an experiment in building useful software with a clear, focused purpose.</p>
-      </div>
       <div className="ledger-chapter-actions">
         <button
           type="button"
-          onPointerDown={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            openContents();
-          }}
-          onClick={(event) => event.preventDefault()}
+          onClick={() => openContents()}
           className="ledger-inline-button"
         >
           ← Contents
@@ -202,8 +203,15 @@ const ProjectLedger = () => {
   return (
     <section id="projects" className="relative w-full flex flex-col items-center justify-center p-2 md:p-4 bg-transparent min-h-screen snap-start">
       <div className="ledger-book max-w-5xl w-full">
-        <div ref={bookShellRef} className="ledger-flip-shell">
+        <div
+          ref={bookShellRef}
+          className="ledger-flip-shell"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <HTMLFlipBook
+            key={bookWidth}
+            startPage={currentPage}
             ref={bookRef}
             width={bookWidth}
             height={pageHeight}
@@ -226,16 +234,16 @@ const ProjectLedger = () => {
               <div className={`ledger-paper ledger-${page.type}`} key={`ledger-page-${pageIndex}`}>
                 {page.type === 'cover' && (
                   <div className="ledger-cover-art">
-                    <span>THE</span>
+                    <div className="ledger-sprout" aria-hidden="true" />
                     <h1>Town Ledger</h1>
                     <strong>Projects</strong>
-                    <small>VEOL'S ARCHIVE · VOL. I</small>
+                    <small>Veol's archive, vol. I</small>
                   </div>
                 )}
                 {page.type === 'back-cover' && <div className="ledger-cover-art" aria-hidden="true" />}
                 {page.type === 'contents' && (
                   <div className="ledger-contents-page">
-                    <span className="ledger-page-number">Contents · Page {page.index + 1}</span>
+                    <span className="ledger-page-number">Contents, page {page.index + 1}</span>
                     <h2 className="ledger-section-title">Project Directory</h2>
                     <div className="ledger-contents-list">
                       {page.projects.map((project, projectIndex) => renderContentsEntry(
@@ -265,8 +273,8 @@ const ProjectLedger = () => {
           >
             ← Prev
           </button>
-          <div className="ledger-spread-label text-[#fff9e6] font-bold text-[10px] md:text-sm tracking-widest text-center mx-2">
-            {currentPage === 0 ? 'Closed book' : `Spread ${spread} / ${totalSpreads}`}
+          <div className="ledger-spread-label text-center mx-2">
+            {currentPage === 0 ? 'Closed book' : `Page ${currentPage} of ${pages.length - 2}`}
           </div>
           <button
             onClick={flipNext}
