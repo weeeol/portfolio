@@ -113,61 +113,6 @@
   }
 }
 
-.profile-stats-heading {
-  margin: 0 0 20px;
-  padding-bottom: 12px;
-  color: #4a2e1b;
-  border-bottom: 4px solid #8b5a2b;
-  font-family: "Press Start 2P", monospace;
-  font-size: clamp(1rem, 2.2vw, 1.35rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.profile-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 24px;
-  margin-bottom: 18px;
-}
-
-.profile-stat {
-  min-width: 0;
-  min-height: 92px;
-  padding: 12px 0;
-  color: #4a2e1b;
-  border-bottom: 2px solid rgba(139, 90, 43, 0.55);
-  font-family: "Press Start 2P", monospace;
-}
-
-.profile-stat span {
-  display: block;
-  margin-bottom: 10px;
-  color: #8b5a2b;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.profile-stat strong {
-  display: block;
-  font-size: 11px;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
-.profile-stats-copy {
-  grid-column: 1 / -1;
-  color: #4a2e1b;
-  font-family: "Press Start 2P", monospace;
-  font-size: 11px;
-  line-height: 2.2;
-}
-
-.profile-stats-copy p {
-  margin: 0;
-}
-
 .skills-board {
   min-height: clamp(560px, 84vmin, 780px);
   padding: clamp(1.25rem, 3.5vmin, 3.75rem);
@@ -210,47 +155,12 @@
   margin-bottom: clamp(0.2rem, 0.5vmin, 0.35rem);
 }
 
-.about-identity-name {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-
 @media (max-width: 767px) {
   .hero-name {
     background-size: 100% 180%;
     filter:
       drop-shadow(3px 4px 0 rgba(74, 46, 27, 0.38))
       drop-shadow(0 0 3px rgba(255, 236, 146, 0.18));
-  }
-
-  .profile-stats-heading {
-    margin-bottom: 24px;
-    font-size: 1rem;
-  }
-
-  .profile-stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .profile-stat {
-    min-height: 104px;
-    padding: 14px 0;
-  }
-
-  .profile-stat span {
-    margin-bottom: 12px;
-    font-size: 11px;
-  }
-
-  .profile-stat strong {
-    font-size: 12px;
-    line-height: 1.9;
-  }
-
-  .profile-stats-copy {
-    font-size: 10px;
-    line-height: 2.2;
   }
 
   .skills-board {
@@ -276,28 +186,6 @@
     line-height: 2.5;
   }
 
-  .about-identity-name {
-    font-size: 10px;
-  }
-
-  .about-identity-role {
-    font-size: 12px;
-  }
-
-  .about-social-links svg {
-    width: 30px;
-    height: 30px;
-  }
-
-  .about-social-links span {
-    font-size: 8px;
-  }
-}
-
-@media (max-width: 480px) {
-  .profile-stats-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .ledger-book-header {
@@ -443,3 +331,175 @@ a.ledger-inline-button { display: inline-flex; align-items: center; }
 
 /* Fit the frame to the two open pages */
 .ledger-book { max-width: 888px; }
+
+/* ===== About ===== */
+.about-scene {
+  width: 100%;
+  max-width: 880px;
+  color: #4a2e1b;
+  font-family: "VT323", monospace;
+}
+
+/* Hanging sign */
+.about-sign {
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  background: #4a2e1b;
+  border: 8px solid #8b5a2b;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+/* Posts that fix the sign to the dialogue box */
+.about-sign::before,
+.about-sign::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 16px;
+  height: 48px;
+  background: #8b5a2b;
+  box-shadow: inset -4px 0 0 #4a2e1b;
+}
+
+.about-sign::before { left: 15%; }
+.about-sign::after { right: 15%; }
+
+.about-sign h2 {
+  margin: 0;
+  color: #e6c17a;
+  font: clamp(0.9rem, 2.4vw, 1.35rem) / 2 "Press Start 2P", monospace;
+  text-wrap: balance;
+}
+
+/* Dialogue box */
+.about-dialogue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 56px;
+  margin-top: 48px;
+  padding: 48px;
+  background: #f4e2b0;
+  border: 8px solid #8b5a2b;
+  box-shadow: inset 0 0 0 4px #cf9e5c, 8px 8px 0 rgba(0, 0, 0, 0.5);
+}
+
+.about-speech p {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.4;
+}
+
+.about-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 24px;
+  margin: 40px 0 0;
+  padding-top: 24px;
+  border-top: 4px dotted #cf9e5c;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.about-facts dt { color: #8b5a2b; }
+.about-facts dd { margin: 0; }
+
+.about-choices {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.about-choices a,
+.about-choices button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  background: #dfbb85;
+  color: #4a2e1b;
+  border: 4px solid #8b5a2b;
+  box-shadow: 0 4px 0 #4a2e1b;
+  font: 1.5rem "VT323", monospace;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.about-choices svg { flex: none; }
+
+/* Menu cursor on the selected choice */
+.about-choices a::after,
+.about-choices button::after {
+  content: "";
+  margin-left: auto;
+  border-block: 6px solid transparent;
+  border-left: 10px solid #4a2e1b;
+  opacity: 0;
+}
+
+.about-choices a:hover,
+.about-choices button:hover { background: #e6c17a; }
+
+.about-choices a:hover::after,
+.about-choices button:hover::after,
+.about-choices a:focus-visible::after,
+.about-choices button:focus-visible::after { opacity: 1; }
+
+.about-choices a:active,
+.about-choices button:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.about-choices a:focus-visible,
+.about-choices button:focus-visible {
+  outline: 3px solid #4a2e1b;
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .about-sign { padding: 28px 16px; }
+
+  .about-dialogue {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    margin-top: 32px;
+    padding: 24px 16px;
+  }
+
+  .about-speech p { font-size: 1.5rem; }
+
+  .about-facts {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-top: 32px;
+  }
+
+  .about-facts dd + dt { margin-top: 16px; }
+
+  .about-sign::before,
+  .about-sign::after { height: 32px; }
+
+  .about-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .about-choices a,
+  .about-choices button {
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 4px;
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .about-choices a::after,
+  .about-choices button::after { display: none; }
+}
